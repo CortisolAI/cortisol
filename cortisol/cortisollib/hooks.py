@@ -261,7 +261,7 @@ def on_request(
     num_log_entries = count_log_entries(log_file, container_id) - initial_log_entries
     formatted_file_size = format_bytes(file_size)
     current_time = time()
-    elapsed_time_in_seconds = (current_time - start_time) / 1000
+    elapsed_time_in_seconds = current_time - start_time
     extrapolated_size = linear_extrapolator(
         formatted_file_size, elapsed_time_in_seconds
     )

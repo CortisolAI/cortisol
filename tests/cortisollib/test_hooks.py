@@ -123,3 +123,21 @@ class TestHooks(unittest.TestCase):
 
         for key in keys:
             self.assertIn(key, stats["logs"], f"{key} not found in the dictionary")
+
+    @patch("cortisol.cortisollib.hooks.stats", {})
+    @patch("cortisol.cortisollib.hooks.time", return_value=1010)
+    @patch("cortisol.cortisollib.hooks.log_file_size_reader", return_value=1024**2)
+    @patch("cortisol.cortisollib.hooks.count_log_entries", return_value=1)
+    def test_monthly_log_volume_uses_elapsed_seconds(self, *_):
+        context = {
+            "log_file": Path("test.log"),
+            "container_id": "",
+            "start_time": 1000,
+            "initial_log_volume": 0,
+            "initial_log_entries": 0,
+            "stats_file": None,
+        }
+        stats = on_request("GET", "/", 1, 0, None, context)
+
+        # One MiB in ten seconds, projected over 30 days in GiB.
+        self.assertEqual(stats["logs"]["log-volume"], 30 * 86400 / 10 / 1024)
